@@ -2,18 +2,18 @@
 <html lang="pt-BR">
 <head>
   <meta charset="UTF-8">
-  <script src="/demo/demo.js?v=20261128215914"></script>
+  <script src="/demo/demo.js?v=20261128224152"></script>
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Auto Vidros Sport</title>
-  <link rel="stylesheet" href="/css/estilo.css?v=20261128215914">
+  <link rel="stylesheet" href="/css/estilo.css?v=20261128224152">
   <link rel="icon" href="/icone.svg" type="image/svg+xml">
   <link rel="apple-touch-icon" href="/icone-192.png">
   <link rel="manifest" href="/manifest.json">
   <meta name="theme-color" content="#c62828">
-  <script src="/js/tema.js?v=20261128215914"></script>
-  <script src="/js/celular.js?v=20261128215914"></script>
-  <script src="/js/atalhos.js?v=20261128215914"></script>
-  <script src="/js/gerente.js?v=20261128215914"></script>
+  <script src="/js/tema.js?v=20261128224152"></script>
+  <script src="/js/celular.js?v=20261128224152"></script>
+  <script src="/js/atalhos.js?v=20261128224152"></script>
+  <script src="/js/gerente.js?v=20261128224152"></script>
 </head>
 <body>
   <header>
@@ -42,6 +42,8 @@
           <a class="pn-cartao" id="cartaoBoletos" href="/despesas.html"><span class="pn-rot">Boletos vencidos</span><span class="pn-val" id="resumoBoletos">–</span><span class="pn-sub" id="resumoBoletosSub">a pagar</span></a>
           <a class="pn-cartao" id="cartaoEntrada" href="/entrada-estoque.html"><span class="pn-rot">Peças para dar entrada</span><span class="pn-val" id="resumoEntrada">–</span><span class="pn-sub">dos boletos</span></a>
           <a class="pn-cartao" id="cartaoItens" href="/itens.html?estoque_baixo=1"><span class="pn-rot">Abaixo do mínimo</span><span class="pn-val" id="resumoItens">–</span><span class="pn-sub">peças para repor</span></a>
+          <!-- Só gerente: dias com movimento e sem conferência do caixa (caixa.html). -->
+          <a class="pn-cartao pn-alerta oculto" id="cartaoCaixa" href="/caixa.html" data-somente-gerente><span class="pn-rot">Caixa sem conferência</span><span class="pn-val" id="resumoCaixa">–</span><span class="pn-sub" id="resumoCaixaSub">dias para conferir</span></a>
         </div>
       </div>
     </div>
@@ -129,6 +131,21 @@
       }
     }
     carregarResumo();
+
+    // Caixa sem conferência: só responde no Modo Gerenciador (fora dele, 403 = some).
+    async function carregarCaixaPendente() {
+      const cartao = document.getElementById('cartaoCaixa');
+      try {
+        const r = await fetch('/api/caixa/conferencia/pendentes');
+        if (!r.ok) { cartao.classList.add('oculto'); return; }
+        const d = await r.json();
+        document.getElementById('resumoCaixa').textContent = d.quantidade;
+        document.getElementById('resumoCaixaSub').textContent = d.quantidade === 1 ? 'dia para conferir' : 'dias para conferir';
+        cartao.classList.toggle('oculto', !d.quantidade);
+      } catch (e) { cartao.classList.add('oculto'); }
+    }
+    carregarCaixaPendente();
+    window.addEventListener('gerente:mudou', carregarCaixaPendente);
   </script>
 </body>
 </html>

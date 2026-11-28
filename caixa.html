@@ -2,18 +2,18 @@
 <html lang="pt-BR">
 <head>
   <meta charset="UTF-8">
-  <script src="/demo/demo.js?v=20261128215914"></script>
+  <script src="/demo/demo.js?v=20261128224152"></script>
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Caixa do dia - Auto Vidros Sport</title>
-  <link rel="stylesheet" href="/css/estilo.css?v=20261128215914">
+  <link rel="stylesheet" href="/css/estilo.css?v=20261128224152">
   <link rel="icon" href="/icone.svg" type="image/svg+xml">
   <link rel="apple-touch-icon" href="/icone-192.png">
   <link rel="manifest" href="/manifest.json">
   <meta name="theme-color" content="#c62828">
-  <script src="/js/tema.js?v=20261128215914"></script>
-  <script src="/js/celular.js?v=20261128215914"></script>
-  <script src="/js/atalhos.js?v=20261128215914"></script>
-  <script src="/js/gerente.js?v=20261128215914"></script>
+  <script src="/js/tema.js?v=20261128224152"></script>
+  <script src="/js/celular.js?v=20261128224152"></script>
+  <script src="/js/atalhos.js?v=20261128224152"></script>
+  <script src="/js/gerente.js?v=20261128224152"></script>
 </head>
 <body>
   <header>
@@ -33,14 +33,48 @@
       <a class="aba" href="/numeros.html#financeiro">Análises</a>
     </div>
 
+    <div class="busca-linha cfd-topo">
+      <label for="data" style="align-self:center;font-weight:600">Dia:</label>
+      <input type="date" id="data" class="busca">
+      <button id="btnHoje" class="secundario">Hoje</button>
+      <div id="cfdPendentes" class="cfd-pendentes"></div>
+    </div>
+    <div id="mensagens"></div>
+
+    <!-- Conferência do dia (2026-11-28): o gerente dá OK em cada OS/venda do dia
+         e fecha o caixa. Servidor: src/routes/caixa-conferencia.js -->
+    <div class="card" id="cardConferencia">
+      <div class="cfd-cab">
+        <h2 style="margin:0">Conferência do dia</h2>
+        <div id="cfdSituacao" class="cfd-situacao"></div>
+      </div>
+      <p class="cfd-explica">Tudo o que teve movimento neste dia: OS e vendas abertas, concluídas, canceladas ou alteradas. Confira as que têm aviso e dê OK em cada uma.</p>
+      <div class="tabela-envolve">
+        <table class="cfd-tabela">
+          <thead>
+            <tr>
+              <th style="width:70px">Hora</th>
+              <th style="width:150px">Documento</th>
+              <th>Cliente / placa</th>
+              <th style="width:120px">Situação</th>
+              <th style="width:150px">Valor</th>
+              <th>Avisos</th>
+              <th style="width:150px">Conferência</th>
+            </tr>
+          </thead>
+          <tbody id="cfdCorpo"></tbody>
+        </table>
+      </div>
+      <details class="cfd-esquecidas" id="cfdEsquecidas"></details>
+    </div>
+
+    <div class="card" id="cardFechar">
+      <h2>Fechar o caixa</h2>
+      <div id="cfdFechar"></div>
+    </div>
+
     <div class="card">
       <h2>Faturamento do dia</h2>
-      <div class="busca-linha">
-        <label for="data" style="align-self:center;font-weight:600">Dia:</label>
-        <input type="date" id="data" class="busca">
-        <button id="btnHoje" class="secundario">Hoje</button>
-      </div>
-      <div id="mensagens"></div>
       <div id="resumo"></div>
 
       <div class="tabela-envolve" style="margin-top:14px">
@@ -228,6 +262,7 @@
 
     async function carregar() {
       const data = campoData.value || hojeISO();
+      carregarConferencia();
       try {
         const resp = await fetch('/api/caixa/dia?data=' + encodeURIComponent(data));
         const dados = await resp.json();
@@ -244,6 +279,192 @@
         mostrarMensagem('Erro ao carregar o faturamento.', 'erro');
       }
     }
+
+    // ---------- Conferência do dia ----------
+    let diaConf = null;
+    const NOME_CAT = { os: 'OS', externo: 'Externo', balcao: 'Venda balcão', venda: 'Venda balcão' };
+    const NOME_STATUS = { recepcao: 'Aberta', execucao: 'Aberta', orcamento: 'Orçamento', concluida: 'Concluída', cancelada: 'Cancelada', aberta: 'Aberta', aguardando_pagamento: 'Aguardando pagamento' };
+    function linkDoc(d) {
+      if (d.tipo === 'venda') return '/venda.html?id=' + d.id;
+      return (d.categoria === 'externo' ? '/externa.html?id=' : '/os.html?id=') + d.id;
+    }
+    function dataBr(iso) { return String(iso).split('-').reverse().join('/'); }
+    function horaDoc(d) { return formatarHora(d.conclusao || d.cancelada_em || d.abertura); }
+    // Aceita "1.234,56", "10,5" e "10.50".
+    function lerValor(id) {
+      const v = document.getElementById(id).value.trim();
+      if (!v) return '';
+      const n = v.includes(',') ? Number(v.replace(/\./g, '').replace(',', '.')) : Number(v);
+      return Number.isFinite(n) && n >= 0 ? n : NaN;
+    }
+    async function postarConf(caminho, corpo) {
+      const resp = await fetch('/api/caixa/conferencia/' + caminho, {
+        method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(corpo),
+      });
+      const dados = await resp.json().catch(() => ({}));
+      if (!resp.ok) throw new Error(dados.erro || 'Erro na conferência.');
+      return dados;
+    }
+
+    function renderConferencia(dia) {
+      diaConf = dia;
+      const fechado = !!dia.fechamento;
+      const pend = (dia.dias_pendentes || []).filter(x => x !== dia.data);
+      document.getElementById('cfdPendentes').innerHTML = pend.length
+        ? '<span class="cfd-pend-rot">⚠ Dias sem conferência:</span>' +
+          pend.slice(0, 8).map(x => '<button type="button" class="cfd-pend-dia" data-dia="' + x + '">' + dataBr(x).slice(0, 5) + '</button>').join('') +
+          (pend.length > 8 ? '<span class="cfd-pend-rot">e mais ' + (pend.length - 8) + '</span>' : '')
+        : '';
+
+      const total = dia.documentos.length;
+      const sit = document.getElementById('cfdSituacao');
+      if (fechado) {
+        const f = dia.fechamento;
+        sit.innerHTML = '<span class="cfd-selo ok">✓ Caixa fechado</span><span class="cfd-quem">por ' + escapeHtml(f.fechado_por || '?') + ' em ' +
+          new Date(f.fechado_em).toLocaleString('pt-BR', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' }) +
+          '</span><button type="button" class="secundario" id="cfdReabrir">Reabrir</button>';
+      } else if (!total) {
+        sit.innerHTML = '<span class="cfd-selo">Nada para conferir</span>';
+      } else {
+        const semAviso = dia.documentos.filter(d => !d.conferido && !d.avisos.length).length;
+        sit.innerHTML = (dia.faltam
+          ? '<span class="cfd-selo falta">Faltam ' + dia.faltam + ' de ' + total + '</span>'
+          : '<span class="cfd-selo ok">✓ Tudo conferido</span>') +
+          (semAviso ? '<button type="button" class="sucesso" id="cfdOkTodos">OK em todas sem aviso (' + semAviso + ')</button>' : '');
+      }
+
+      // As que têm aviso e ainda não têm OK vêm primeiro.
+      const peso = d => (!d.conferido && d.avisos.length) ? 0 : 1;
+      const docs = [...dia.documentos].sort((a, b) => peso(a) - peso(b));
+      document.getElementById('cfdCorpo').innerHTML = docs.length ? docs.map(d => {
+        const ruim = d.avisos.some(a => a.nivel === 'ruim');
+        const avisos = d.avisos.map(a => '<div class="cfd-av ' + a.nivel + '">' + (a.nivel === 'ruim' ? '✕ ' : '⚠ ') + escapeHtml(a.texto) + '</div>').join('') +
+          (d.garantia ? '<div class="cfd-av neutro">Garantia</div>' : '') +
+          (d.recusado ? '<div class="cfd-av neutro">Orçamento recusado</div>' : '');
+        const conf = d.conferido
+          ? '<span class="cfd-ok">✓ OK</span><small class="cfd-quem">' + escapeHtml(d.conferido.por || '') + '</small>' +
+            (fechado ? '' : '<button type="button" class="cfd-desfazer" data-tipo="' + d.tipo + '" data-id="' + d.id + '">desfazer</button>')
+          : (fechado ? '—' : '<button type="button" class="sucesso cfd-dar-ok" data-tipo="' + d.tipo + '" data-id="' + d.id + '">OK</button>');
+        return '<tr class="' + (!d.conferido && ruim ? 'cfd-linha-ruim' : '') + (d.conferido ? ' cfd-linha-ok' : '') + '">' +
+          '<td>' + horaDoc(d) + '</td>' +
+          '<td><a href="' + linkDoc(d) + '" target="_blank"><strong>' + escapeHtml(d.codigo) + '</strong></a><br><small>' + (NOME_CAT[d.categoria] || '') + '</small></td>' +
+          '<td>' + escapeHtml(d.cliente || '—') + (d.placa ? '<br><small>' + escapeHtml(d.placa) + '</small>' : '') +
+            (d.atendente ? '<br><small>atendente: ' + escapeHtml(d.atendente) + '</small>' : '') + '</td>' +
+          '<td>' + escapeHtml(NOME_STATUS[d.status] || d.status) + '</td>' +
+          '<td>' + formatarMoeda(d.valor) + (d.formas ? '<br><small>' + escapeHtml(d.formas) + '</small>' : '') + '</td>' +
+          '<td>' + (avisos || '<span class="cfd-sem-aviso">sem aviso</span>') + '</td>' +
+          '<td>' + conf + '</td></tr>';
+      }).join('') : '<tr><td colspan="7"><div class="sem-resultados">Nenhuma OS ou venda teve movimento neste dia.</div></td></tr>';
+
+      const esq = dia.abertas_esquecidas || [];
+      const el = document.getElementById('cfdEsquecidas');
+      el.classList.toggle('oculto', !esq.length);
+      el.innerHTML = esq.length
+        ? '<summary>⚠ ' + esq.length + (esq.length === 1 ? ' OS aberta' : ' OS abertas') + ' há ' + dia.dias_aberta + ' dias ou mais</summary><ul>' +
+          esq.map(o => '<li><a href="' + (o.tipo === 'externo' ? '/externa.html?id=' : '/os.html?id=') + o.id + '" target="_blank">' + escapeHtml(o.codigo) + '</a> · ' +
+            escapeHtml(o.cliente || o.placa || '—') + ' · aberta há ' + o.dias + ' dias</li>').join('') + '</ul>'
+        : '';
+      renderFechar(dia);
+    }
+
+    function renderFechar(dia) {
+      const el = document.getElementById('cfdFechar');
+      const t = dia.totais;
+      const formas = t.por_forma.length
+        ? t.por_forma.map(f => '<span class="cfd-forma">' + escapeHtml(f.forma) + ': <strong>' + formatarMoeda(f.valor) + '</strong></span>').join('')
+        : '<span class="cfd-forma">Nenhum pagamento neste dia</span>';
+      if (dia.fechamento) {
+        const f = dia.fechamento;
+        const linha = (rot, sist, inf) => (inf === null || inf === undefined) ? '' :
+          '<tr><td>' + rot + '</td><td>' + formatarMoeda(sist) + '</td><td>' + formatarMoeda(inf) + '</td><td class="' +
+          (Math.round((inf - sist) * 100) === 0 ? 'cfd-dif-ok">bate ✓' : 'cfd-dif-ruim">' + (inf > sist ? 'sobra ' : 'falta ') + formatarMoeda(Math.abs(inf - sist))) + '</td></tr>';
+        el.innerHTML = '<div class="cfd-formas">' + formas + '</div>' +
+          '<table class="cfd-tab-fecho sem-cartoes"><thead><tr><th></th><th>No sistema</th><th>Contado / informado</th><th>Diferença</th></tr></thead><tbody>' +
+          linha('Dinheiro', f.dinheiro_sistema, f.dinheiro_contado) + linha('Maquininha (cartão)', f.cartao_sistema, f.cartao_informado) +
+          linha('Pix', f.pix_sistema, f.pix_informado) + '</tbody></table>' +
+          (f.observacao ? '<p class="cfd-explica">Observação: ' + escapeHtml(f.observacao) + '</p>' : '');
+        return;
+      }
+      el.innerHTML = '<div class="cfd-formas">' + formas + '</div>' +
+        '<div class="cfd-campos">' +
+        '<label>Dinheiro contado no caixa (R$) *<input type="text" inputmode="decimal" id="cfdDinheiro" placeholder="0,00" autocomplete="off">' +
+          '<small>No sistema: ' + formatarMoeda(t.dinheiro) + ' <span id="cfdDifDin"></span></small></label>' +
+        '<label>Total da maquininha (R$) · opcional<input type="text" inputmode="decimal" id="cfdCartao" placeholder="vazio se não tiver" autocomplete="off">' +
+          '<small>No sistema (débito + crédito): ' + formatarMoeda(t.cartao) + ' <span id="cfdDifCar"></span></small></label>' +
+        '<label>Total do Pix (R$) · opcional<input type="text" inputmode="decimal" id="cfdPix" placeholder="vazio se não tiver" autocomplete="off">' +
+          '<small>No sistema: ' + formatarMoeda(t.pix) + ' <span id="cfdDifPix"></span></small></label>' +
+        '</div>' +
+        '<label class="cfd-obs">Observação<input type="text" id="cfdObs" maxlength="1000" autocomplete="off"></label>' +
+        '<div class="cfd-acoes"><button type="button" class="sucesso" id="cfdFecharBtn"' + (dia.faltam ? ' disabled' : '') + '>Fechar o caixa de ' + dataBr(dia.data) + '</button>' +
+        (dia.faltam ? '<span class="cfd-explica">Primeiro dê OK em ' + (dia.faltam === 1 ? 'mais 1 documento' : 'mais ' + dia.faltam + ' documentos') + ' na conferência.</span>' : '') + '</div>';
+      const dif = (idCampo, idSpan, sist) => {
+        const n = lerValor(idCampo);
+        const span = document.getElementById(idSpan);
+        if (n === '') { span.textContent = ''; span.className = ''; return; }
+        if (Number.isNaN(n)) { span.textContent = '· valor inválido'; span.className = 'cfd-dif-ruim'; return; }
+        const d = Math.round((n - sist) * 100) / 100;
+        span.textContent = d === 0 ? '· bate ✓' : '· ' + (d > 0 ? 'sobra ' : 'falta ') + formatarMoeda(Math.abs(d));
+        span.className = d === 0 ? 'cfd-dif-ok' : 'cfd-dif-ruim';
+      };
+      [['cfdDinheiro', 'cfdDifDin', t.dinheiro], ['cfdCartao', 'cfdDifCar', t.cartao], ['cfdPix', 'cfdDifPix', t.pix]]
+        .forEach(([c, s, v]) => document.getElementById(c).addEventListener('input', () => dif(c, s, v)));
+    }
+
+    async function carregarConferencia() {
+      const data = campoData.value || hojeISO();
+      try {
+        const resp = await fetch('/api/caixa/conferencia?data=' + encodeURIComponent(data));
+        const dados = await resp.json();
+        if (!resp.ok) { mostrarMensagem(dados.erro || 'Erro ao carregar a conferência.', 'erro'); return; }
+        renderConferencia(dados);
+      } catch (e) {
+        mostrarMensagem('Erro ao carregar a conferência.', 'erro');
+      }
+    }
+
+    document.addEventListener('click', async (ev) => {
+      const alvo = ev.target.closest('button');
+      if (!alvo || !diaConf) return;
+      const data = diaConf.data;
+      try {
+        if (alvo.classList.contains('cfd-pend-dia')) {
+          campoData.value = alvo.dataset.dia;
+          carregar();
+        } else if (alvo.classList.contains('cfd-dar-ok') || alvo.classList.contains('cfd-desfazer')) {
+          alvo.disabled = true;
+          renderConferencia(await postarConf(alvo.classList.contains('cfd-dar-ok') ? 'ok' : 'desfazer',
+            { data, tipo: alvo.dataset.tipo, id: Number(alvo.dataset.id) }));
+        } else if (alvo.id === 'cfdOkTodos') {
+          alvo.disabled = true;
+          renderConferencia(await postarConf('ok-sem-aviso', { data }));
+          mostrarMensagem('OK dado em todas as que não têm aviso. Confira as que sobraram.', 'ok');
+        } else if (alvo.id === 'cfdFecharBtn') {
+          const dinheiro = lerValor('cfdDinheiro');
+          const cartao = lerValor('cfdCartao');
+          const pix = lerValor('cfdPix');
+          if (dinheiro === '' || Number.isNaN(dinheiro)) {
+            mostrarMensagem('Digite quanto dinheiro foi contado no caixa (0 se não tinha).', 'erro');
+            document.getElementById('cfdDinheiro').focus();
+            return;
+          }
+          if (Number.isNaN(cartao) || Number.isNaN(pix)) { mostrarMensagem('O valor da maquininha ou do Pix está inválido.', 'erro'); return; }
+          if (!confirm('Fechar o caixa de ' + dataBr(data) + '? Depois de fechado, só reabrindo para mudar.')) return;
+          alvo.disabled = true;
+          renderConferencia(await postarConf('fechar', {
+            data, dinheiro_contado: dinheiro, cartao_informado: cartao, pix_informado: pix,
+            observacao: document.getElementById('cfdObs').value.trim(),
+          }));
+          mostrarMensagem('Caixa de ' + dataBr(data) + ' fechado.', 'ok');
+        } else if (alvo.id === 'cfdReabrir') {
+          if (!confirm('Reabrir o caixa de ' + dataBr(data) + '? Fica registrado quem reabriu.')) return;
+          renderConferencia(await postarConf('reabrir', { data }));
+          mostrarMensagem('Caixa reaberto.', 'ok');
+        }
+      } catch (e) {
+        mostrarMensagem(e.message, 'erro');
+        carregarConferencia();
+      }
+    });
 
     campoData.addEventListener('change', carregar);
     document.getElementById('btnHoje').addEventListener('click', () => {

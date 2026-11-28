@@ -4562,3 +4562,59 @@ html:not([data-gerente="sim"]) #tabelaItens .a-caminho { display: inline-block; 
 }
 /* Endereço do externo quebra em 2 linhas em vez de ser cortado. */
 #tabelaExternos td.ext-endereco { white-space: normal; overflow-wrap: anywhere; }
+
+/* ===== Caixa do dia: conferência do gerente (2026-11-28) ===== */
+.cfd-topo { margin-bottom: 14px; align-items: center; flex-wrap: wrap; }
+.cfd-pendentes { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+.cfd-pend-rot { font-size: 14px; font-weight: 700; color: #9a5b00; }
+[data-tema="escuro"] .cfd-pend-rot { color: #f0c36d; }
+button.cfd-pend-dia { font-size: 14px; padding: 4px 10px; min-height: 0; background: #fff4dc; color: #7a4a00; border: 1px solid #f0c36d; }
+[data-tema="escuro"] button.cfd-pend-dia { background: #3a2f1a; color: #f0c36d; border-color: #6b5427; }
+.cfd-cab { display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; }
+.cfd-situacao { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+.cfd-selo { font-size: 15px; font-weight: 700; padding: 4px 12px; border-radius: 999px; background: var(--tabela-th); color: var(--texto); }
+.cfd-selo.falta { background: #fff4dc; color: #7a4a00; }
+.cfd-selo.ok { background: #e6f4ea; color: #14532d; }
+[data-tema="escuro"] .cfd-selo.falta { background: #3a2f1a; color: #f0c36d; }
+[data-tema="escuro"] .cfd-selo.ok { background: #16301f; color: #7fd6a1; }
+.cfd-quem { font-size: 13px; color: var(--texto-suave); display: block; }
+.cfd-situacao .cfd-quem { display: inline; }
+.cfd-explica { font-size: 14px; color: var(--texto-suave); margin: 8px 0 12px; }
+.cfd-tabela td { vertical-align: top; white-space: normal; }
+.cfd-tabela small { color: var(--texto-suave); }
+.cfd-av { font-size: 14px; line-height: 1.35; padding: 3px 8px; border-radius: 6px; margin: 0 0 4px; }
+.cfd-av.ruim { background: #fdecea; color: #8a1d12; font-weight: 600; }
+.cfd-av.atencao { background: #fff4dc; color: #7a4a00; }
+.cfd-av.neutro { background: var(--tabela-th); color: var(--texto-suave); display: inline-block; }
+[data-tema="escuro"] .cfd-av.ruim { background: #3a2020; color: #f1a59a; }
+[data-tema="escuro"] .cfd-av.atencao { background: #3a2f1a; color: #f0c36d; }
+.cfd-sem-aviso { color: var(--texto-suave); font-size: 14px; }
+.cfd-linha-ruim td { background: rgba(198, 40, 40, 0.05); }
+.cfd-linha-ok td { opacity: 0.75; }
+.cfd-ok { font-weight: 700; color: #15803d; margin-right: 6px; }
+[data-tema="escuro"] .cfd-ok { color: #7fd6a1; }
+button.cfd-dar-ok { min-width: 72px; }
+button.cfd-desfazer { background: none; border: 0; color: var(--link); font-size: 13px; padding: 2px 0; min-height: 0; text-decoration: underline; cursor: pointer; }
+.cfd-esquecidas { margin-top: 14px; border: 1px solid var(--borda); border-radius: 8px; padding: 8px 12px; }
+.cfd-esquecidas summary { cursor: pointer; font-weight: 700; color: #7a4a00; }
+[data-tema="escuro"] .cfd-esquecidas summary { color: #f0c36d; }
+.cfd-esquecidas ul { margin: 8px 0 0; padding-left: 20px; font-size: 14px; }
+.cfd-formas { display: flex; flex-wrap: wrap; gap: 8px 18px; margin-bottom: 14px; font-size: 15px; }
+.cfd-campos { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
+.cfd-campos label, .cfd-obs { display: flex; flex-direction: column; gap: 4px; font-weight: 600; font-size: 14px; }
+.cfd-campos small { font-weight: 400; font-size: 14px; color: var(--texto-suave); }
+.cfd-obs { margin-top: 12px; }
+.cfd-acoes { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; margin-top: 14px; }
+.cfd-acoes .cfd-explica { margin: 0; }
+.cfd-dif-ok { color: #15803d; font-weight: 700; }
+.cfd-dif-ruim { color: #b91c1c; font-weight: 700; }
+[data-tema="escuro"] .cfd-dif-ok { color: #7fd6a1; }
+[data-tema="escuro"] .cfd-dif-ruim { color: #f1a59a; }
+.cfd-tab-fecho { width: auto; min-width: 520px; }
+@media (max-width: 760px) {
+  .cfd-campos { grid-template-columns: minmax(0, 1fr); }
+  .cfd-tab-fecho { min-width: 0; width: 100%; }
+}
+/* Contagem de hoje: quantas peças por dia (gerente) — 2026-11-28 */
+.cf-por-dia { display: flex; align-items: center; gap: 8px; margin-top: 10px; font-size: 14px; font-weight: 600; }
+.cf-por-dia input { width: 80px; }
