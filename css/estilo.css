@@ -4495,13 +4495,15 @@ button.marca-chip.oculto { display: none; }
 #tabelaItens tbody td.col-conferencia { white-space: normal; overflow: visible; text-overflow: clip; font-size: 13px; line-height: 1.25; cursor: default; }
 
 /* ===== Itens (2026-11-25) =====
-   - "OK / Repor / Sem estoque / a caminho" só no Modo Gerenciador; os outros
-     veem só o número do estoque.
+   - "OK / Repor / Sem estoque" só no Modo Gerenciador; os outros veem o
+     número do estoque e o "+N a caminho" (2026-11-28, pedido do Gabriel:
+     todo mundo vê que tem peça para guardar).
    - Atalhos (Novo produto, Entrada, Pedido, Importar, Etiquetas) menores no
      canto de cima; a barra da busca fica com Buscar, Limpar e o filtro.
    - Conferência: data em cima, primeiro nome embaixo. */
-html:not([data-gerente="sim"]) #tabelaItens .status-estoque,
-html:not([data-gerente="sim"]) #tabelaItens .a-caminho { display: none; }
+html:not([data-gerente="sim"]) #tabelaItens .status-estoque { display: none; }
+/* Fora do gerenciador a coluna é estreita: o "+N a caminho" desce para a linha de baixo. */
+html:not([data-gerente="sim"]) #tabelaItens .a-caminho { display: inline-block; white-space: nowrap; }
 .topo-pagina .it-atalhos { margin-left: auto; display: flex; gap: 6px; flex-wrap: wrap; justify-content: flex-end; }
 .it-atalhos > button, .it-atalhos > a { font-size: 13px; padding: 6px 11px; line-height: 1.3; min-height: 0; }
 #tabelaItens .it-conf { display: block; }

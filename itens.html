@@ -2,18 +2,18 @@
 <html lang="pt-BR">
 <head>
   <meta charset="UTF-8">
-  <script src="/demo/demo.js?v=20261126005231"></script>
+  <script src="/demo/demo.js?v=20261128215914"></script>
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Itens - Auto Vidros Sport</title>
-  <link rel="stylesheet" href="/css/estilo.css?v=20261126005231">
+  <link rel="stylesheet" href="/css/estilo.css?v=20261128215914">
   <link rel="icon" href="/icone.svg" type="image/svg+xml">
   <link rel="apple-touch-icon" href="/icone-192.png">
   <link rel="manifest" href="/manifest.json">
   <meta name="theme-color" content="#c62828">
-  <script src="/js/tema.js?v=20261126005231"></script>
-  <script src="/js/celular.js?v=20261126005231"></script>
-  <script src="/js/atalhos.js?v=20261126005231"></script>
-  <script src="/js/gerente.js?v=20261126005231"></script>
+  <script src="/js/tema.js?v=20261128215914"></script>
+  <script src="/js/celular.js?v=20261128215914"></script>
+  <script src="/js/atalhos.js?v=20261128215914"></script>
+  <script src="/js/gerente.js?v=20261128215914"></script>
 </head>
 <body>
   <header>
@@ -353,7 +353,7 @@
       // (2026-11-25) Colunas do lado mais enxutas: os nomes das peças são longos
       // ("VIDRO PB DG DEGRADE AUDI A3 13>15 HATCH/SPORT BACK C/SENSOR...") e
       // precisam de espaço para caber em 1 ou 2 linhas.
-      'codigo': '145px', 'nome': '', 'marca': '100px', 'estoque': '150px', // estoque: 80px fora do gerenciador (sem OK / a caminho)
+      'codigo': '145px', 'nome': '', 'marca': '100px', 'estoque': '150px', // estoque: 110px fora do gerenciador (sem OK / Repor)
       'preco': '108px', 'precoInst': '112px', 'local': '100px',
       'conferencia': '105px', 'acoes': '130px',
     };
@@ -1272,8 +1272,8 @@
       const gerente = !!(window.Gerente && Gerente.ativo());
       thead.querySelectorAll('th[data-coluna]').forEach(th => {
         let l = LARGURAS_PADRAO[th.dataset.coluna] || '';
-        // Fora do gerenciador o estoque é só o número (sem OK / a caminho).
-        if (th.dataset.coluna === 'estoque' && !gerente) l = window.innerWidth <= 900 ? '70px' : '80px';
+        // Fora do gerenciador: o número e o "+N a caminho" (sem OK / Repor).
+        if (th.dataset.coluna === 'estoque' && !gerente) l = window.innerWidth <= 900 ? '100px' : '110px';
         // '' virava os 300px do CSS e o navegador esticava TODAS as colunas
         // na mesma proporção (o Nome nunca ficava com a sobra). 'auto' = sobra.
         th.style.width = l || 'auto';
