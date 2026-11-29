@@ -4652,3 +4652,39 @@ button.cfd-link { background: none; border: 0; color: var(--link); text-decorati
   #revOk { order: -1; flex: 1 1 100%; }
   .cfd-rev-espaco { display: none; }
 }
+
+/* Faixa "Conferência do caixa" no alto da OS / venda / externo (2026-11-28) */
+.cf-barra { position: sticky; top: 0; z-index: 60; display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap;
+  padding: 10px 16px; background: #1e3a8a; color: #fff; box-shadow: 0 2px 6px rgba(0, 0, 0, 0.2); }
+.cf-barra-info { display: flex; flex-direction: column; gap: 2px; font-size: 15px; min-width: 0; }
+.cf-barra-doc { font-size: 18px; font-weight: 700; }
+.cf-barra-doc span { font-size: 14px; font-weight: 400; opacity: 0.9; }
+.cf-barra-doc .cf-barra-ok { font-weight: 700; color: #a7f3d0; opacity: 1; }
+.cf-barra-avisos { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 2px; }
+.cf-barra-avisos span { background: #fde68a; color: #713f12; border-radius: 6px; padding: 2px 8px; font-size: 14px; font-weight: 600; }
+.cf-barra-botoes { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+.cf-barra-botoes button { min-height: 0; }
+.cf-barra-voltar { color: #fff; font-size: 14px; text-decoration: underline; }
+@media (max-width: 600px) {
+  .cf-barra { position: static; }
+  .cf-barra-botoes { width: 100%; }
+  #cfbOk { order: -1; flex: 1 1 100%; }
+}
+
+/* Caixa do dia (2026-11-28, v3): seções recolhidas e "sem conferência há X dias" */
+details.cfd-sec > summary { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; cursor: pointer; list-style: none; }
+details.cfd-sec > summary::-webkit-details-marker { display: none; }
+details.cfd-sec > summary::before { content: '▸'; font-size: 18px; color: var(--texto-suave); }
+details.cfd-sec[open] > summary::before { content: '▾'; }
+details.cfd-sec > summary h2 { margin: 0; }
+details.cfd-sec[open] > summary { margin-bottom: 12px; }
+.cfd-resumo { font-size: 15px; font-weight: 600; padding: 3px 12px; border-radius: 999px; background: var(--tabela-th); color: var(--texto); }
+.cfd-resumo.falta { background: #fff4dc; color: #7a4a00; }
+.cfd-resumo.ok { background: #e6f4ea; color: #14532d; }
+[data-tema="escuro"] .cfd-resumo.falta { background: #3a2f1a; color: #f0c36d; }
+[data-tema="escuro"] .cfd-resumo.ok { background: #16301f; color: #7fd6a1; }
+.cfd-acoes-topo { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin-bottom: 12px; }
+.cfd-acoes-topo .cfd-explica { margin: 0; }
+.cfd-atraso { color: #b91c1c; font-weight: 700; }
+[data-tema="escuro"] .cfd-atraso { color: #f1a59a; }
+.cfd-linha-antiga td:first-child { box-shadow: inset 4px 0 0 #f59e0b; }
