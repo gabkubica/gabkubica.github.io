@@ -2,18 +2,18 @@
 <html lang="pt-BR">
 <head>
   <meta charset="UTF-8">
-  <script src="/demo/demo.js?v=20261129013825"></script>
+  <script src="/demo/demo.js?v=20261129021656"></script>
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Caixa do dia - Auto Vidros Sport</title>
-  <link rel="stylesheet" href="/css/estilo.css?v=20261129013825">
+  <link rel="stylesheet" href="/css/estilo.css?v=20261129021656">
   <link rel="icon" href="/icone.svg" type="image/svg+xml">
   <link rel="apple-touch-icon" href="/icone-192.png">
   <link rel="manifest" href="/manifest.json">
   <meta name="theme-color" content="#c62828">
-  <script src="/js/tema.js?v=20261129013825"></script>
-  <script src="/js/celular.js?v=20261129013825"></script>
-  <script src="/js/atalhos.js?v=20261129013825"></script>
-  <script src="/js/gerente.js?v=20261129013825"></script>
+  <script src="/js/tema.js?v=20261129021656"></script>
+  <script src="/js/celular.js?v=20261129021656"></script>
+  <script src="/js/atalhos.js?v=20261129021656"></script>
+  <script src="/js/gerente.js?v=20261129021656"></script>
 </head>
 <body>
   <header>
@@ -29,7 +29,6 @@
     <div class="abas">
       <a class="aba ativa" href="/caixa.html">Caixa do dia</a>
       <a class="aba" href="/despesas.html">Boletos</a>
-      <a class="aba" href="/despesas.html#manuais">Despesas manuais</a>
       <a class="aba" href="/numeros.html#financeiro">Análises</a>
     </div>
 
@@ -103,7 +102,7 @@
     <div class="card">
       <div style="display:flex;justify-content:space-between;align-items:center;gap:10px">
         <h2 style="margin:0">Despesas do dia</h2>
-        <button id="btnNovaDespesaCaixa" class="sucesso" type="button">Nova despesa</button>
+        <button id="btnNovaDespesaCaixa" class="sucesso oculto" type="button">Nova despesa</button>
       </div>
       <div id="resumoDespesas"></div>
       <div class="tabela-envolve" style="margin-top:14px">
@@ -238,9 +237,9 @@
           cardResultado +
           '<div class="card-resumo"><div class="rotulo">Despesas do dia</div><div class="valor">' + formatarMoeda(despesas.total) + '</div></div>' +
           '<div class="card-resumo"><div class="rotulo">Boletos pagos</div><div class="valor">' + boletos.length + '</div></div>' +
-          '<div class="card-resumo"><div class="rotulo">Despesas manuais</div><div class="valor">' + manuais.length + '</div></div>' +
+          (manuais.length ? '<div class="card-resumo"><div class="rotulo">Despesas manuais</div><div class="valor">' + manuais.length + '</div></div>' : '') +
           '</div>' +
-          '<p style="margin:8px 0 0;color:var(--texto-suave);font-size:13px">Resultado do dia = faturamento do dia − despesas do dia (boletos pagos + despesas manuais).</p>';
+          '<p style="margin:8px 0 0;color:var(--texto-suave);font-size:13px">Resultado do dia = faturamento do dia − boletos pagos no dia.</p>';
       }
       const corpo = document.getElementById('corpoDespesas');
       const linhas = [];

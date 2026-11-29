@@ -4688,3 +4688,37 @@ details.cfd-sec[open] > summary { margin-bottom: 12px; }
 .cfd-atraso { color: #b91c1c; font-weight: 700; }
 [data-tema="escuro"] .cfd-atraso { color: #f1a59a; }
 .cfd-linha-antiga td:first-child { box-shadow: inset 4px 0 0 #f59e0b; }
+
+/* ===== OS, venda e externo: tabela de peças e serviços maior (2026-11-28) =====
+   Pedido do Gabriel ("está meio pequeno"): letra maior no nome, código,
+   quantidade, preço e responsável. Nada encolhe: o nome quebra linha. */
+.tabela-linhas th, .tabela-linhas td { font-size: 16px; padding: 8px 8px; }
+.tabela-linhas input, .tabela-linhas select { font-size: 16px; padding: 7px 8px; }
+.tabela-linhas td.rolavel { font-size: 17px; line-height: 1.3; }
+.tabela-linhas .ip-codigo, .tabela-linhas td:first-child { font-size: 15px; }
+.tabela-linhas .ip-local, .tabela-linhas .gar-peca { font-size: 14px; }
+.tabela-linhas .subtotal { font-size: 17px; }
+.ficha .tabela-linhas th { font-size: 12px; }
+.tabela-linhas .col-qtd { width: 76px; }
+.tabela-linhas .col-preco { width: 160px; }
+.tabela-linhas .col-func { width: 170px; }
+.tabela-linhas .col-assist { width: 170px; }
+@media (min-width: 1101px) {
+  .tabela-linhas th:first-child { width: 150px; }
+}
+/* Tablet: mesma letra maior (as regras de tablet usam #corpoPecas). */
+@media (min-width: 701px) and (max-width: 1100px) {
+  #corpoPecas td:nth-child(1), #corpoServicos td:nth-child(1) { font-size: 15px; }
+  #corpoPecas td.rolavel, #corpoServicos td.rolavel { font-size: 17px; }
+  #corpoPecas td.subtotal, #corpoServicos td.subtotal { font-size: 17px; }
+  #corpoPecas input, #corpoPecas select, #corpoServicos input, #corpoServicos select { font-size: 16px; }
+}
+/* Celular: o nome usa a largura toda do cartão; "Remover" vai para o fim. */
+@media (max-width: 700px) {
+  #corpoPecas tr, #corpoServicos tr { grid-template-areas: "item item" "cod sub" "qtd preco" "func assist" ". rem"; }
+  #corpoPecas td:nth-child(1), #corpoServicos td:nth-child(1) { font-size: 15px; }
+  #corpoPecas td.rolavel, #corpoServicos td.rolavel { font-size: 17px; }
+  #corpoPecas td.subtotal, #corpoServicos td.subtotal { font-size: 17px; }
+  #corpoPecas input, #corpoPecas select, #corpoServicos input, #corpoServicos select { font-size: 16px; }
+  #corpoPecas td.col-remover:empty, #corpoServicos td.col-remover:empty { display: none; }
+}
