@@ -3452,6 +3452,9 @@ a.a-caminho:hover { text-decoration: underline; }
 .pn-cartao.pn-alerta .pn-val { color: #b45309; }
 [data-tema="escuro"] .pn-cartao.pn-alerta { background: #33270f; border-color: #b45309; }
 [data-tema="escuro"] .pn-cartao.pn-alerta .pn-val { color: #fbbf24; }
+/* Sem nada precisando de atenção, "Hoje na oficina" ocupa a largura toda. */
+.pn-geral:has(> #grupoAtencao.oculto) { grid-template-columns: minmax(0, 1fr); }
+.pn-cartao.oculto, .pn-grupo.oculto { display: none; }
 @media (max-width: 900px) { .pn-geral { grid-template-columns: minmax(0, 1fr); } }
 @media (max-width: 520px) { .pn-cartoes { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); } .pn-val { font-size: 26px; } }
 /* Celular estreito: o topo não pode passar da tela (o cadeado ficava cortado). */
