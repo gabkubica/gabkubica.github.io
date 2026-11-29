@@ -2,18 +2,18 @@
 <html lang="pt-BR">
 <head>
   <meta charset="UTF-8">
-  <script src="/demo/demo.js?v=20261129143328"></script>
+  <script src="/demo/demo.js?v=20261129143950"></script>
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Serviços - Auto Vidros Sport</title>
-  <link rel="stylesheet" href="/css/estilo.css?v=20261129143328">
+  <link rel="stylesheet" href="/css/estilo.css?v=20261129143950">
   <link rel="icon" href="/icone.svg" type="image/svg+xml">
   <link rel="apple-touch-icon" href="/icone-192.png">
   <link rel="manifest" href="/manifest.json">
   <meta name="theme-color" content="#c62828">
-  <script src="/js/tema.js?v=20261129143328"></script>
-  <script src="/js/celular.js?v=20261129143328"></script>
-  <script src="/js/atalhos.js?v=20261129143328"></script>
-  <script src="/js/gerente.js?v=20261129143328"></script>
+  <script src="/js/tema.js?v=20261129143950"></script>
+  <script src="/js/celular.js?v=20261129143950"></script>
+  <script src="/js/atalhos.js?v=20261129143950"></script>
+  <script src="/js/gerente.js?v=20261129143950"></script>
 </head>
 <body>
   <header>
@@ -89,7 +89,6 @@
         <select id="tipo">
           <option value="">— sem tipo —</option>
         </select>
-        <button id="btnGerenciarTipos" class="btn-mini" type="button">Gerenciar tipos</button>
       </div>
       <div>
         <label for="valorPadrao">Valor padrão (R$) *</label>
@@ -103,18 +102,6 @@
     </div>
   </aside>
 
-  <dialog id="dialogTipos" class="dialog-tipos">
-    <h3>Tipos de serviço</h3>
-    <div id="listaTipos" class="lista-tipos"></div>
-    <div class="tipo-novo">
-      <input type="color" id="novoTipoCor" value="#dbeafe" title="Escolher a cor" data-trava-gerente>
-      <input type="text" id="novoTipoNome" placeholder="Nome do novo tipo" autocomplete="off" data-trava-gerente>
-      <button id="btnAdicionarTipo" class="sucesso" type="button" data-trava-gerente>Adicionar</button>
-    </div>
-    <div class="dialog-acoes">
-      <button id="btnFecharTipos" class="secundario" type="button">Fechar</button>
-    </div>
-  </dialog>
 
   <script>
     const tbody = document.getElementById('corpoTabela');
@@ -303,7 +290,6 @@
       document.getElementById('nome').value = item ? item.nome : '';
       document.getElementById('tipo').value = item ? (item.tipo_id || '') : '';
       document.getElementById('valorPadrao').value = item ? item.valor_padrao : '';
-      document.getElementById('dialogTipos').close();
       // Serviço NOVO: o valor padrão precisa ser preenchido por quem cadastra.
       // Serviço existente: fora do Modo Gerenciador, o valor padrão trava.
       cardFormulario.toggleAttribute('data-trava-desligada', !item);
@@ -314,7 +300,6 @@
 
     function fecharFormulario() {
       cardFormulario.classList.add('oculto');
-      document.getElementById('dialogTipos').close();
       editandoId = null;
       itemEmEdicao = null;
       document.getElementById('btnExcluirItem').classList.add('oculto');
@@ -456,108 +441,10 @@
       if (atual && tiposCache.some(t => String(t.id) === String(atual))) {
         select.value = atual;
       }
-      renderizarTipos();
     }
 
-    function renderizarTipos() {
-      const lista = document.getElementById('listaTipos');
-      if (tiposCache.length === 0) {
-        lista.innerHTML = '<p style="color:var(--texto-suave)">Nenhum tipo cadastrado.</p>';
-        return;
-      }
-      lista.innerHTML = tiposCache.map(t => `
-        <div class="tipo-linha" data-id="${t.id}">
-          <input type="color" class="tipo-cor" value="${escapeHtml(t.cor || '#dbeafe')}" title="Mudar a cor" data-trava-gerente>
-          <input type="text" class="tipo-nome" value="${escapeHtml(t.nome)}" autocomplete="off" data-trava-gerente>
-          <span class="tipo-uso">${t.em_uso} serviço(s)</span>
-          <button class="btn-mini" data-acao="salvar" type="button" data-trava-gerente>Salvar</button>
-          <button class="btn-mini perigo" data-acao="excluir" type="button" data-trava-gerente>Excluir</button>
-        </div>`).join('');
-      // Tipos de serviço: só o gerente cria, muda ou apaga (revisão 29/11).
-      if (window.Gerente) Gerente.aplicarTravas(lista);
-    }
-
-    async function adicionarTipo() {
-      const nome = document.getElementById('novoTipoNome').value.trim();
-      const cor = document.getElementById('novoTipoCor').value;
-      if (!nome) {
-        mostrarMensagem('Informe o nome do tipo.', 'erro');
-        return;
-      }
-      let resp;
-      try {
-        resp = await fetch('/api/tipos-servico', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ nome, cor }),
-        });
-      } catch (e) {
-        mostrarMensagem('Falha de conexão ao adicionar tipo.', 'erro');
-        return;
-      }
-      const resultado = await resp.json().catch(() => ({}));
-      if (!resp.ok) {
-        mostrarMensagem(resultado.erro || 'Erro ao adicionar tipo.', 'erro');
-        return;
-      }
-      document.getElementById('novoTipoNome').value = '';
-      mostrarMensagem('Tipo adicionado.', 'ok');
-      await carregarTipos();
-    }
-
-    async function salvarTipo(id) {
-      const linha = document.querySelector('.tipo-linha[data-id="' + id + '"]');
-      if (!linha) return;
-      const nome = linha.querySelector('.tipo-nome').value.trim();
-      const cor = linha.querySelector('.tipo-cor').value;
-      if (!nome) {
-        mostrarMensagem('Informe o nome do tipo.', 'erro');
-        return;
-      }
-      let resp;
-      try {
-        resp = await fetch('/api/tipos-servico/' + id, {
-          method: 'PUT',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ nome, cor }),
-        });
-      } catch (e) {
-        mostrarMensagem('Falha de conexão ao salvar tipo.', 'erro');
-        return;
-      }
-      const resultado = await resp.json().catch(() => ({}));
-      if (!resp.ok) {
-        mostrarMensagem(resultado.erro || 'Erro ao salvar tipo.', 'erro');
-        return;
-      }
-      mostrarMensagem('Tipo atualizado.', 'ok');
-      await carregarTipos();
-      buscarServicos(true);
-    }
-
-    async function excluirTipo(t) {
-      let aviso = 'Excluir o tipo ' + t.nome + '?';
-      if (t.em_uso > 0) {
-        aviso = 'O tipo ' + t.nome + ' está em ' + t.em_uso +
-          ' serviço(s). Se excluir, esses serviços ficarão sem tipo. Continuar?';
-      }
-      if (!confirm(aviso)) return;
-      let resp;
-      try {
-        resp = await fetch('/api/tipos-servico/' + t.id, { method: 'DELETE' });
-      } catch (e) {
-        mostrarMensagem('Falha de conexão ao excluir tipo.', 'erro');
-        return;
-      }
-      const resultado = await resp.json().catch(() => ({}));
-      if (!resp.ok) {
-        mostrarMensagem(resultado.erro || 'Erro ao excluir tipo.', 'erro');
-        return;
-      }
-      mostrarMensagem('Tipo excluído.', 'ok');
-      await carregarTipos();
-      buscarServicos(true);
-    }
+    // Os tipos são FIXOS (Vidros, Elétrica, Mecânica — 29/11/2026): não há mais
+    // tela para criar, mudar ou apagar tipo.
 
     function aplicarVisibilidadeColunas() {
       const tabela = document.getElementById('tabelaServicos');
@@ -732,31 +619,6 @@
         if (v) document.getElementById(id).value = v;
       });
     }
-
-    document.getElementById('btnGerenciarTipos').addEventListener('click', async () => {
-      await carregarTipos();
-      document.getElementById('dialogTipos').showModal();
-    });
-    document.getElementById('btnFecharTipos').addEventListener('click', () => {
-      document.getElementById('dialogTipos').close();
-    });
-    document.getElementById('btnAdicionarTipo').addEventListener('click', adicionarTipo);
-    document.getElementById('novoTipoNome').addEventListener('keydown', e => {
-      if (e.key === 'Enter') adicionarTipo();
-    });
-    document.getElementById('listaTipos').addEventListener('click', e => {
-      const botao = e.target.closest('button[data-acao]');
-      if (!botao) return;
-      const linha = e.target.closest('.tipo-linha');
-      if (!linha) return;
-      const id = linha.dataset.id;
-      if (botao.dataset.acao === 'salvar') {
-        salvarTipo(id);
-      } else if (botao.dataset.acao === 'excluir') {
-        const t = tiposCache.find(x => String(x.id) === String(id));
-        if (t) excluirTipo(t);
-      }
-    });
 
     carregarTipos();
 

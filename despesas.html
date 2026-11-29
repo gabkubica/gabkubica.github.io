@@ -2,19 +2,19 @@
 <html lang="pt-BR">
 <head>
   <meta charset="UTF-8">
-  <script src="/demo/demo.js?v=20261129143328"></script>
+  <script src="/demo/demo.js?v=20261129143950"></script>
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Despesas - Auto Vidros Sport</title>
-  <link rel="stylesheet" href="/css/estilo.css?v=20261129143328">
+  <link rel="stylesheet" href="/css/estilo.css?v=20261129143950">
   <link rel="icon" href="/icone.svg" type="image/svg+xml">
   <link rel="apple-touch-icon" href="/icone-192.png">
   <link rel="manifest" href="/manifest.json">
   <meta name="theme-color" content="#c62828">
-  <script src="/js/tema.js?v=20261129143328"></script>
-  <script src="/js/celular.js?v=20261129143328"></script>
-  <script src="/js/atalhos.js?v=20261129143328"></script>
-  <script src="/js/gerente.js?v=20261129143328"></script>
-  <script src="/js/os-cliente-carro.js?v=20261129143328"></script>
+  <script src="/js/tema.js?v=20261129143950"></script>
+  <script src="/js/celular.js?v=20261129143950"></script>
+  <script src="/js/atalhos.js?v=20261129143950"></script>
+  <script src="/js/gerente.js?v=20261129143950"></script>
+  <script src="/js/os-cliente-carro.js?v=20261129143950"></script>
 </head>
 <body>
   <header>
@@ -300,7 +300,7 @@
     </div>
   </dialog>
 
-  <script src="/js/boleto-pecas.js?v=20261129143328"></script>
+  <script src="/js/boleto-pecas.js?v=20261129143950"></script>
   <script>
     const mensagens = document.getElementById('mensagens');
     const TAM_PAGINA = 100;
@@ -654,7 +654,7 @@
 
       const acoes = b.status === 'pendente'
         ? '<button id="btnEditarBoleto" class="secundario" type="button">Editar boleto</button>' +
-          '<button id="btnPagarBoleto" class="sucesso" type="button">Pagar boleto</button>'
+          '<button id="btnPagarBoleto" class="sucesso" type="button" data-trava-gerente>Pagar boleto</button>'
         : '';
       // Excluir: só pendente e sem nenhuma entrada no estoque (o servidor
       // confere de novo), e só no Modo Gerenciador.
@@ -837,7 +837,7 @@
       }
       if (editavel) {
         acoes += '<button type="button" class="btn-mini azul" data-editar-linha="' + l.lineId + '">Editar</button>' +
-          '<button type="button" class="btn-mini secundario" data-remover-linha="' + l.lineId + '">Remover</button>';
+          '<button type="button" class="btn-mini secundario" data-remover-linha="' + l.lineId + '" data-trava-gerente title="Tirar a peça do boleto (só gerente: a peça some da lista para dar entrada)">Remover</button>';
       }
       return `<tr>
         <td class="rolavel" title="${escapeHtml(l.itemNome || l.nomeNovo || '')}">${itemNome}</td>
