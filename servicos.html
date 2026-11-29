@@ -2,18 +2,18 @@
 <html lang="pt-BR">
 <head>
   <meta charset="UTF-8">
-  <script src="/demo/demo.js?v=20261129142157"></script>
+  <script src="/demo/demo.js?v=20261129143328"></script>
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Serviços - Auto Vidros Sport</title>
-  <link rel="stylesheet" href="/css/estilo.css?v=20261129142157">
+  <link rel="stylesheet" href="/css/estilo.css?v=20261129143328">
   <link rel="icon" href="/icone.svg" type="image/svg+xml">
   <link rel="apple-touch-icon" href="/icone-192.png">
   <link rel="manifest" href="/manifest.json">
   <meta name="theme-color" content="#c62828">
-  <script src="/js/tema.js?v=20261129142157"></script>
-  <script src="/js/celular.js?v=20261129142157"></script>
-  <script src="/js/atalhos.js?v=20261129142157"></script>
-  <script src="/js/gerente.js?v=20261129142157"></script>
+  <script src="/js/tema.js?v=20261129143328"></script>
+  <script src="/js/celular.js?v=20261129143328"></script>
+  <script src="/js/atalhos.js?v=20261129143328"></script>
+  <script src="/js/gerente.js?v=20261129143328"></script>
 </head>
 <body>
   <header>
@@ -107,9 +107,9 @@
     <h3>Tipos de serviço</h3>
     <div id="listaTipos" class="lista-tipos"></div>
     <div class="tipo-novo">
-      <input type="color" id="novoTipoCor" value="#dbeafe" title="Escolher a cor">
-      <input type="text" id="novoTipoNome" placeholder="Nome do novo tipo" autocomplete="off">
-      <button id="btnAdicionarTipo" class="sucesso" type="button">Adicionar</button>
+      <input type="color" id="novoTipoCor" value="#dbeafe" title="Escolher a cor" data-trava-gerente>
+      <input type="text" id="novoTipoNome" placeholder="Nome do novo tipo" autocomplete="off" data-trava-gerente>
+      <button id="btnAdicionarTipo" class="sucesso" type="button" data-trava-gerente>Adicionar</button>
     </div>
     <div class="dialog-acoes">
       <button id="btnFecharTipos" class="secundario" type="button">Fechar</button>
@@ -467,12 +467,14 @@
       }
       lista.innerHTML = tiposCache.map(t => `
         <div class="tipo-linha" data-id="${t.id}">
-          <input type="color" class="tipo-cor" value="${escapeHtml(t.cor || '#dbeafe')}" title="Mudar a cor">
-          <input type="text" class="tipo-nome" value="${escapeHtml(t.nome)}" autocomplete="off">
+          <input type="color" class="tipo-cor" value="${escapeHtml(t.cor || '#dbeafe')}" title="Mudar a cor" data-trava-gerente>
+          <input type="text" class="tipo-nome" value="${escapeHtml(t.nome)}" autocomplete="off" data-trava-gerente>
           <span class="tipo-uso">${t.em_uso} serviço(s)</span>
-          <button class="btn-mini" data-acao="salvar" type="button">Salvar</button>
-          <button class="btn-mini perigo" data-acao="excluir" type="button">Excluir</button>
+          <button class="btn-mini" data-acao="salvar" type="button" data-trava-gerente>Salvar</button>
+          <button class="btn-mini perigo" data-acao="excluir" type="button" data-trava-gerente>Excluir</button>
         </div>`).join('');
+      // Tipos de serviço: só o gerente cria, muda ou apaga (revisão 29/11).
+      if (window.Gerente) Gerente.aplicarTravas(lista);
     }
 
     async function adicionarTipo() {
